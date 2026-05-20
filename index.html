@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waffle Dükkanı</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wood: #5d4037;
+            --cream: #f7f4eb;
+            --gold: #fbc02d;
+            --accent: #e91e63;
+            --success: #2e7d32;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; font-family: 'Poppins', sans-serif;
+            background-color: #1a1a1a; color: white; user-select: none;
+            touch-action: manipulation;
+        }
+
+        .city-background {
+            position: absolute; inset: 0;
+            background: url("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=2000&auto=format&fit=crop") no-repeat center center;
+            background-size: cover; filter: brightness(0.3) grayscale(0.2); z-index: -2;
+        }
+
+        .screen {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; background-color: var(--cream); 
+            background-image: url("https://www.transparenttextures.com/patterns/wood-pattern.png");
+            z-index: 100; border: 15px solid #d7ccc8; box-sizing: border-box;
+        }
+
+        .menu-title { 
+            font-family: 'Dancing Script', cursive; 
+            font-size: 95px; 
+            color: #000000; 
+            margin: 0; 
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 0px #fff, 4px 4px 10px rgba(0,0,0,0.2);
+            animation: floatTitle 3s ease-in-out infinite alternate;
+        }
+        @keyframes floatTitle {
+            from { transform: translateY(0px) rotate(-1deg); }
+            to { transform: translateY(-10px) rotate(1deg); }
+        }
+
+        .reputation-container {
+            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+            width: auto; min-width: 320px; display: flex; flex-direction: column; align-items: center; z-index: 90;
+        }
+        .reputation-bar-bg {
+            width: 320px; height: 16px; background: #e0e0e0; border: 2px solid var(--wood); border-radius: 10px; overflow: hidden; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); flex-shrink: 0;
+        }
+        .reputation-bar-fill {
+            width: 0%; height: 100%; background: linear-gradient(90deg, #4caf50, #8bc34a); transition: width 0.3s ease;
+        }
+        .reputation-label {
+            font-size: 11px; font-weight: bold; color: var(--wood); margin-top: 4px; text-shadow: 1px 1px 0px #fff; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .thought-bubble {
+            position: absolute; top: 20px; left: calc(50% + 70px); width: 220px;
+            background: #ffffff; border: 3px solid var(--wood);
+            border-radius: 20px; padding: 8px 12px; color: #333; font-size: 11px; font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center;
+            text-align: center; z-index: 100; transition: transform 0.8s;
+            pointer-events: none; box-sizing: border-box;
+        }
+        .thought-bubble::after {
+            content: ''; position: absolute; bottom: -10px; left: 25px;
+            border-width: 10px 10px 0; border-style: solid; border-color: #ffffff transparent; z-index: 101;
+        }
+        .thought-bubble::before {
+            content: ''; position: absolute; bottom: -14px; left: 24px;
+            border-width: 11px 11px 0; border-style: solid; border-color: var(--wood) transparent; z-index: 100;
+        }
+
+        .status-container {
+            position: absolute; top: 20px; right: 20px;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 10px; z-index: 60;
+        }
+
+        .money-box {
+            font-size: 24px; color: var(--gold); 
+            background: rgba(0,0,0,0.8); padding: 10px 25px; border-radius: 50px;
+            border: 2px solid var(--gold); display: flex; align-items: center; gap: 10px;
+        }
+
+        .day-box {
+            background: rgba(0,0,0,0.7); padding: 8px 15px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2); text-align: right; min-width: 150px;
+        }
+        .day-text { font-weight: bold; color: white; font-size: 14px; }
+        .timer-text { font-size: 12px; color: #ccc; }
+
+        #day-notif {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 50px; font-weight: bold; color: var(--gold);
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+            pointer-events: none; z-index: 200; opacity: 0;
+        }
+        .fade-out { animation: fadeOutEffect 2s forwards; }
+        @keyframes fadeOutEffect {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -60%) scale(1.2); }
+        }
+
+        .upgrade-panel {
+            position: absolute; top: 20px; left: 20px;
+            display: flex; flex-direction: column; gap: 8px; z-index: 80;
+        }
+
+        .up-card {
+            background: rgba(255, 255, 255, 0.98); border-left: 5px solid var(--wood);
+            padding: 8px 12px; border-radius: 4px; color: #333; width: 240px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.2s;
+        }
+        .up-card:hover { transform: translateX(5px); background: #fff; }
+        .up-title { font-weight: 600; font-size: 12px; display: block; color: var(--wood); }
+        .up-desc { font-size: 10px; color: #666; display: block; }
+        .up-cost { font-weight: 600; color: var(--success); font-size: 13px; }
+
+        .extra-ingredients-cat {
+            position: absolute; bottom: 15px; right: 25px;
+            display: flex; flex-direction: column; align-items: center; gap: 5px; z-index: 50;
+        }
+        .extra-cat-title {
+            font-size: 11px; font-weight: bold; color: #fff; background: rgba(0,0,0,0.6); padding: 3px 12px; border-radius: 10px; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .sauces-row {
+            display: flex; gap: 12px;
+        }
+        .choco-sauce-btn {
+            width: 105px; height: 115px; cursor: pointer; transition: transform 0.2s;
+            position: relative; margin-top: 10px; z-index: 50;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .choco-sauce-btn:hover { transform: scale(1.08) rotate(3deg); }
+        .choco-emoji { font-size: 50px; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3)); margin-top: 10px; }
+        
+        .choco-label { 
+            position: absolute; top: -12px;
+            font-size: 11px; font-weight: bold; color: #fff; 
+            text-shadow: 1px 1px 3px #000; white-space: nowrap; 
+        }
+        
+        .choco-cost-label {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            background: var(--success); color: white; font-size: 10px; padding: 2px 8px;
+            border-radius: 10px; white-space: nowrap; z-index: 51; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .money-container { position: absolute; bottom: 120px; right: 80px; display: flex; gap: 10px; z-index: 20; }
+        .money-unit { font-size: 70px; cursor: pointer; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.5)); animation: bounce 0.6s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
+
+        .money-unit.sparkle-effect { position: relative; }
+        .money-unit.sparkle-effect::after, .money-unit.sparkle-effect::before {
+            content: '✨'; position: absolute; font-size: 25px; color: var(--gold);
+            animation: sparkleTwinkle 1s infinite alternate; filter: drop-shadow(0 0 5px gold);
+        }
+        .money-unit.sparkle-effect::after { top: -15px; right: -15px; }
+        .money-unit.sparkle-effect::before { bottom: -15px; left: -15px; animation-delay: 0.5s; }
+        @keyframes sparkleTwinkle {
+            0% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
+            100% { opacity: 1; transform: scale(1.2) rotate(20deg); }
+        }
+
+        #golden-bird { position: absolute; font-size: 60px; cursor: pointer; z-index: 110; display: none; filter: drop-shadow(0 0 15px gold); }
+
+        .fruit-pile {
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+            width: 100%; height: 100%; padding: 5px; font-size: 32px; letter-spacing: -5px; line-height: 28px;
+            animation: popEffect 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popEffect { from { transform: scale(0); } to { transform: scale(1); } }
+
+        @keyframes chopMotion {
+            0% { transform: translateY(-40px) translateX(20px) rotate(-20deg); }
+            50% { transform: translateY(10px) translateX(-10px) rotate(10deg); }
+            100% { transform: translateY(-40px) translateX(20px) rotate(-20deg); }
+        }
+        .knife {
+            position: absolute; font-size: 80px; z-index: 20; pointer-events: none;
+            animation: chopMotion 0.2s ease-in-out infinite; 
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.5));
+        }
+        .chopped-piece {
+            display: inline-block; position: relative; margin: 2px; width: 32px; height: 32px;
+        }
+        .half-l, .half-r {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .half-l {
+            clip-path: inset(0 50% 0 0); -webkit-clip-path: inset(0 50% 0 0);
+            transform: translateX(-4px) rotate(-15deg);
+        }
+        .half-r {
+            clip-path: inset(0 0 0 50%); -webkit-clip-path: inset(0 0 0 50%);
+            transform: translateX(4px) rotate(15deg);
+        }
+
+        .action-btn {
+            background: var(--wood); color: white; border: none; min-width: 160px;
+            padding: 12px 30px; font-size: 18px; font-weight: bold; cursor: pointer; border-radius: 6px;
+            text-transform: uppercase; transition: all 0.2s; box-shadow: 0 5px 0 #3e2723;
+        }
+        .action-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #3e2723; }
+        
+        #btn-main-menu {
+            background: #e91e63;
+            font-size: 11px;
+            padding: 6px 12px;
+            min-width: auto;
+            box-shadow: 0 4px 0 #880e4f;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #btn-main-menu:active { transform: translateY(3px); box-shadow: 0 1px 0 #880e4f; }
+
+        .btn-locked { opacity: 0.5 !important; cursor: not-allowed; pointer-events: none; }
+        .cooldown-active { filter: brightness(0.6) !important; cursor: wait !important; pointer-events: none; }
+        .hidden { display: none !important; }
+        .particle { position: absolute; pointer-events: none; border-radius: 50%; z-index: 1000; animation: explode 0.4s ease-out forwards; }
+        @keyframes explode { 0% { transform: scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+
+        #game-ui { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; padding-top: 50px; }
+        .customer-area { height: 250px; font-size: 150px; transition: transform 0.8s; }
+        .work-zone { position: absolute; bottom: 30px; left: 50px; display: flex; gap: 40px; align-items: flex-end; z-index: 15; }
+        .plate { width: 180px; height: 180px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,0.4); overflow: hidden; position: relative; }
+        
+        .waffle-bread { 
+            width: 230px; height: 160px; background: #e67e22; 
+            border: 5px solid #d35400; border-radius: 12px; 
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; transition: all 0.3s;
+            background-image: linear-gradient(rgba(0,0,0,0.1) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,0.1) 2px, transparent 2px); background-size: 25px 25px; 
+        }
+
+        .waffle-toast { position: relative; box-shadow: 0 15px 30px rgba(0,0,0,0.5); transform: translateY(-5px); overflow: visible; }
+        .waffle-toast::after {
+            content: ''; position: absolute; inset: -5px;
+            background: #e67e22; border-radius: 12px; border: 5px solid #d35400;
+            background-image: linear-gradient(rgba(0,0,0,0.1) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,0.1) 2px, transparent 2px); background-size: 25px 25px;
+            mask-image: radial-gradient(circle, transparent 60%, black 100%);
+            -webkit-mask-image: radial-gradient(circle, transparent 60%, black 100%);
+            z-index: 10;
+        }
+
+        .counter-top { position: absolute; bottom: 0; width: 100%; height: 35%; background: #4e342e; border-top: 8px solid #3e2723; display: flex; flex-direction: column; align-items: center; z-index: 10; }
+    </style>
+</head>
+<body>
+
+    <div class="city-background"></div>
+    <div id="day-notif"></div>
+
+    <audio id="bg-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-coffee-shop-chill-88.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="up-panel" class="upgrade-panel hidden">
+        <div class="up-card" id="card-wait" onclick="buyUpgrade('wait', event)">
+            <span class="up-title" id="up-t1">Hızlı Servis</span>
+            <span class="up-desc" id="desc-wait">Süre: 15sn</span>
+            <span class="up-cost" id="cost-wait">💰 25</span>
+        </div>
+        <div class="up-card" id="card-money" onclick="buyUpgrade('money', event)">
+            <span class="up-title" id="up-t2">Ekstra Bahşiş</span>
+            <span class="up-desc" id="desc-money">Bahşiş: +0</span>
+            <span class="up-cost" id="cost-money">💰 40</span>
+        </div>
+        <div class="up-card" id="card-bird" onclick="buyUpgrade('bird', event)">
+            <span class="up-title" id="up-t3">Altın Kuş</span>
+            <span class="up-desc" id="desc-bird">Kilitli</span>
+            <span class="up-cost" id="cost-bird">💰 150</span>
+        </div>
+        <button onclick="resetData()" style="font-size: 8px; opacity: 0.3; background: none; border: 1px solid #000; cursor: pointer; margin-top: 5px;" id="txt-reset">SIFIRLA / RESET</button>
+    </div>
+
+    <div id="menu" class="screen">
+        <div class="menu-title">Waffle Shop</div>
+        <div style="display:flex; flex-direction:column; gap:15px;">
+            <button id="btn-play" class="action-btn" onclick="handleMenuClick(event, this, startGame)">OYNA</button>
+            <button id="btn-settings" class="action-btn" style="background:#795548;" onclick="handleMenuClick(event, this, toggleSettings)">AYARLAR</button>
+        </div>
+    </div>
+
+    <div id="settings" class="screen hidden">
+        <h2 style="color:var(--wood)" id="txt-set-title">AYARLAR</h2>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:20px;">
+            <button class="action-btn" style="min-width:80px;" onclick="handleMenuClick(event, this, () => setLang('tr'))">TR</button>
+            <button class="action-btn" style="min-width:80px;" onclick="handleMenuClick(event, this, () => setLang('en'))">EN</button>
+            <button class="action-btn" style="min-width:80px;" onclick="handleMenuClick(event, this, () => setLang('de'))">DE</button>
+            <button class="action-btn" style="min-width:80px;" onclick="handleMenuClick(event, this, () => setLang('ja'))">JA</button>
+        </div>
+        <button id="btn-back" class="action-btn" style="background:#555;" onclick="handleMenuClick(event, this, toggleSettings)">GERİ</button>
+    </div>
+
+    <div id="golden-bird" onclick="collectBird(event)">🕊️</div>
+
+    <div id="game-ui">
+        <div class="reputation-container">
+            <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+                <div class="reputation-bar-bg">
+                    <div id="reputation-bar-fill" class="reputation-bar-fill"></div>
+                </div>
+                <div id="reputation-bonus-text" style="display: none; font-size: 11px; font-weight: bold; color: #fbc02d; text-shadow: 1px 1px 2px #000; white-space: nowrap; animation: popEffect 0.3s ease;"> Her 30 Saniyede +5 Para </div>
+            </div>
+            <div id="txt-reputation-label" class="reputation-label">Dükkanın Saygınlık Seviyesi</div>
+        </div>
+
+        <div class="status-container">
+            <div class="money-box"><span>💰</span><span id="val-money">0</span></div>
+            <div class="day-box">
+                <div class="day-text" id="ui-day-count">Gün: 1</div>
+                <div class="timer-text" id="ui-day-timer">Günün Bitmesine: 180sn</div>
+            </div>
+            <button id="btn-main-menu" class="action-btn" onclick="returnToMainMenu(event)">Ana Menüye Dön</button>
+        </div>
+        <div id="money-container" class="money-container"></div>
+        
+        <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+            <div id="customer-bubble" class="thought-bubble"></div>
+            <div id="customer" class="customer-area">👨‍💼</div>
+        </div>
+
+        <div class="work-zone">
+            <div id="plate-slot" class="plate"></div>
+            <div id="waffle-slot" class="waffle-bread"></div>
+        </div>
+        
+        <div class="counter-top">
+            <button id="action-btn" class="action-btn" style="margin-top:20px;" onclick="handleActionClick(event, this, nextStep)"></button>
+            
+            <div class="extra-ingredients-cat">
+                <div id="txt-extra-title" class="extra-cat-title">Ekstra Malzemeler</div>
+                <div class="sauces-row">
+                    <div class="choco-sauce-btn" id="choco-btn" onclick="applySauce('choco', event)">
+                        <span class="choco-emoji">🍫</span>
+                        <span class="choco-label" id="txt-choco-label">Çikolata Sosu</span>
+                        <div class="choco-cost-label" id="txt-choco-cost">💰 20</div>
+                    </div>
+                    <div class="choco-sauce-btn" id="strawberry-btn" onclick="applySauce('strawberry', event)">
+                        <span class="choco-emoji">🍓</span>
+                        <span class="choco-label" id="txt-strawberry-label">Çilek Sosu</span>
+                        <div class="choco-cost-label" id="txt-strawberry-cost">💰 20</div>
+                    </div>
+                    <div class="choco-sauce-btn" id="mixed-btn" onclick="applySauce('mixed', event)">
+                        <span class="choco-emoji">🍇</span>
+                        <span class="choco-label" id="txt-mixed-label">Karışık Meyveli Sos</span>
+                        <div class="choco-cost-label" id="txt-mixed-cost">💰 20</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let money = 0;
+        let day = 1;
+        let daySeconds = 180; 
+        let lang = 'tr';
+        let step = 'BUY'; 
+        let isGlobalWait = false; 
+        
+        // ZAMANLAYICILAR (Timers)
+        let birdTimer = null;
+        let dayInterval = null;
+        let repInterval = null;
+        let waitInterval = null;
+        
+        let actionCooldown = false; 
+        let hasChocoBonus = false; 
+        
+        let reputation = 0; 
+        let appliedSauce = null; 
+        let customerWant = 'choco'; 
+        let isGameStarted = false;
+        const sauceTypes = ['choco', 'strawberry', 'mixed'];
+
+        let up = {
+            wait: { lv: 0, cost: 25, max: 10 },
+            money: { lv: 0, cost: 40, max: 15 }, 
+            bird: { lv: 0, cost: 150, max: 10 }
+        };
+
+        const fruits = ["🍓","🍌","🥝","🫐","🍍","🍒"];
+        
+        // Çevirilere Yeni Metinler Eklendi
+        const trans = {
+            tr: { 
+                buy: "Meyve Al", chop: "Doğra", chopping: "Doğranıyor...", place: "Diz", serve: "Servis Et", wait: "Hazırlanıyor", 
+                play: "OYNA", settings: "AYARLAR", back: "GERİ", 
+                t1: "Hızlı Servis", t2: "Ekstra Bahşiş", t3: "Altın Kuş",
+                day: "Gün", dayEnds: "Günün Bitmesine", dayOver: "Gün Bitti!", sec: "sn",
+                setTitle: "AYARLAR", reset: "SIFIRLA", tip: "Bahşiş", time: "Süre", birdFreq: "Sıklık", locked: "Kilitli",
+                chocoTitle: "Çikolata Sosu", strawberryTitle: "Çilek Sosu", mixedTitle: "Karışık Sos",
+                extraTitle: "Ekstra Malzemeler", reputationLabel: "Dükkanın Saygınlık Seviyesi",
+                wants_choco: "🍫 Canım çikolata soslu bir waffle çekti!", wants_strawberry: "🍓 Çilek soslu bir waffle yemek istiyorum!", wants_mixed: "🍇 Karışık meyveli soslu waffle iyi olurdu!",
+                repBonus: "Her 30 Saniyede +5 Para", mainMenu: "Ana Menüye Dön"
+            },
+            en: { 
+                buy: "Get Fruit", chop: "Chop", chopping: "Chopping...", place: "Place", serve: "Serve", wait: "Preparing", 
+                play: "PLAY", settings: "SETTINGS", back: "BACK", 
+                t1: "Fast Service", t2: "Extra Tip", t3: "Golden Bird",
+                day: "Day", dayEnds: "Day Ends In", dayOver: "Day Over!", sec: "s",
+                setTitle: "SETTINGS", reset: "RESET", tip: "Tip", time: "Wait", birdFreq: "Spawn", locked: "Locked",
+                chocoTitle: "Chocolate Sauce", strawberryTitle: "Strawberry Sauce", mixedTitle: "Mixed Sauce",
+                extraTitle: "Extra Ingredients", reputationLabel: "Shop Reputation Level",
+                wants_choco: "🍫 I crave a waffle with Chocolate Sauce!", wants_strawberry: "🍓 I want a waffle with Strawberry Sauce!", wants_mixed: "🍇 A waffle with Mixed Fruit Sauce would be nice!",
+                repBonus: "5 Coins Every 30 Seconds", mainMenu: "Return to Main Menu"
+            },
+            de: {
+                buy: "Früchte kaufen", chop: "Schneiden", chopping: "Schneiden...", place: "Platzieren", serve: "Servieren", wait: "Wird vorbereitet", 
+                play: "SPIELEN", settings: "EINSTELLUNGEN", back: "ZURÜCK", 
+                t1: "Schneller Service", t2: "Extra Trinkgeld", t3: "Goldener Vogel",
+                day: "Tag", dayEnds: "Tag endet in", dayOver: "Tag vorbei!", sec: "s",
+                setTitle: "EINSTELLUNGEN", reset: "ZURÜCKSETZEN", tip: "Trinkgeld", time: "Zeit", birdFreq: "Häufigkeit", locked: "Gesperrt",
+                chocoTitle: "Schokosoße", strawberryTitle: "Erdbeersoße", mixedTitle: "Früchtesoße",
+                extraTitle: "Zusätzliche Zutaten", reputationLabel: "Ruf-Ebene des Ladens",
+                wants_choco: "🍫 Ich sehne mich nach einer Waffel mit Schokosoße!", wants_strawberry: "🍓 Ich möchte eine Waffel mit Erdbeersoße!", wants_mixed: "🍇 Eine Waffel mit Früchtesoße wäre toll!",
+                repBonus: "5 Münzen Alle 30 Sekunden", mainMenu: "Zurück zum Hauptmenü"
+            },
+            ja: {
+                buy: "フルーツ購入", chop: "刻む", chopping: "刻み中...", place: "盛り付ける", serve: "提供する", wait: "準備中", 
+                play: "プレイ", settings: "設定", back: "戻る", 
+                t1: "高速サービス", t2: "追加のチップ", t3: "黄金の鳥",
+                day: "日", dayEnds: "一日の終わりまで", dayOver: "一日が終了しました！", sec: "秒",
+                setTitle: "設定", reset: "リセット", tip: "チップ", time: "時間", birdFreq: "出現頻度", locked: "ロック中",
+                chocoTitle: "チョコソース", strawberryTitle: "イチゴソース", mixedTitle: "ミックスソース",
+                extraTitle: "追加トッピング", reputationLabel: "店の評判レベル",
+                wants_choco: "🍫 チョコソースのワッフルが食べたい！", wants_strawberry: "🍓 イチゴソースのワッフルが欲しいな！", wants_mixed: "🍇 ミックスソースのワッフルがいいな！",
+                repBonus: "30秒ごとに+5コイン", mainMenu: "メインメニューに戻る"
+            }
+        };
+
+        const sounds = {
+            click: new Audio('https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3'),
+            money: new Audio('https://assets.mixkit.co/active_storage/sfx/2019/2019-preview.mp3'),
+            serve: new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3'),
+            bird: new Audio('https://assets.mixkit.co/active_storage/sfx/2017/2017-preview.mp3'),
+            sauce: new Audio('https://assets.mixkit.co/active_storage/sfx/3005/3005-preview.mp3')
+        };
+
+        function saveGame() { localStorage.setItem('waffle_v_final_emoji', JSON.stringify({money, day, up, lang, reputation})); }
+
+        function loadGame() {
+            const data = localStorage.getItem('waffle_v_final_emoji');
+            if (data) {
+                const p = JSON.parse(data);
+                money = p.money || 0; day = p.day || 1; 
+                if (p.lang) { lang = p.lang; document.documentElement.lang = lang; }
+                reputation = p.reputation !== undefined ? p.reputation : 0;
+                if(p.up) up = p.up;
+            }
+            updateUI();
+        }
+
+        function resetData() { if(confirm("Tüm dükkan sıfırlanacak! Emin misin?")) { localStorage.clear(); location.reload(); } }
+
+        function playSound(name) { if(sounds[name]) { sounds[name].currentTime = 0; sounds[name].volume = 0.5; sounds[name].play().catch(()=>{}); } }
+
+        function startMusic() {
+            const music = document.getElementById('bg-music');
+            music.volume = 0.15;
+            music.play().catch(() => {});
+        }
+
+        function createPop(e, color) {
+            if(!e || !e.clientX) return;
+            for (let i = 0; i < 12; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle'; p.style.backgroundColor = color || '#fbc02d';
+                p.style.left = e.clientX + 'px'; p.style.top = e.clientY + 'px';
+                p.style.width = '8px'; p.style.height = '8px';
+                p.style.setProperty('--tx', (Math.random()-0.5)*200 + 'px');
+                p.style.setProperty('--ty', (Math.random()-0.5)*200 + 'px');
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 400);
+            }
+        }
+
+        function handleMenuClick(e, btn, callback) { playSound('click'); startMusic(); createPop(e, window.getComputedStyle(btn).backgroundColor); callback(); }
+
+        function handleActionClick(e, btn, callback) {
+            if (actionCooldown || btn.classList.contains('btn-locked')) return;
+            playSound('click'); createPop(e, window.getComputedStyle(btn).backgroundColor);
+            actionCooldown = true;
+            btn.classList.add('cooldown-active');
+            setTimeout(() => { actionCooldown = false; btn.classList.remove('cooldown-active'); }, 1000);
+            callback();
+        }
+
+        function startGame() {
+            isGameStarted = true;
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('game-ui').style.display = 'flex';
+            document.getElementById('up-panel').classList.remove('hidden');
+            if (up.bird.lv > 0) startBirdTimer();
+            startDayCycle(); 
+            startReputationTimer();
+            updateUI();
+        }
+
+        function startReputationTimer() {
+            if(repInterval) clearInterval(repInterval);
+            repInterval = setInterval(() => {
+                if(reputation >= 100 && isGameStarted) {
+                    money += 5;
+                    saveGame();
+                    updateUI();
+                }
+            }, 30000);
+        }
+
+        function startDayCycle() {
+            if(dayInterval) clearInterval(dayInterval);
+            dayInterval = setInterval(() => {
+                daySeconds--;
+                if(daySeconds < 0) { daySeconds = 180; day++; money += 100; showDayNotif(); saveGame(); }
+                updateDayUI();
+            }, 1000);
+        }
+
+        // ANA MENÜYE DÖN FONKSİYONU
+        function returnToMainMenu(e) {
+            playSound('click');
+            createPop(e, '#e91e63');
+
+            // 1. Çalışan tüm zamanlayıcıları (timers) durdur
+            isGameStarted = false;
+            if(dayInterval) { clearInterval(dayInterval); dayInterval = null; }
+            if(birdTimer) { clearTimeout(birdTimer); birdTimer = null; }
+            if(repInterval) { clearInterval(repInterval); repInterval = null; }
+            if(waitInterval) { clearInterval(waitInterval); waitInterval = null; }
+
+            // 2. Ekranları Değiştir
+            document.getElementById('game-ui').style.display = 'none';
+            document.getElementById('up-panel').classList.add('hidden');
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('golden-bird').style.display = 'none'; // Ekranda kuş kalmasın
+
+            // 3. Oyun İçi Durumları (Tezgahı, Müşteriyi) Sıfırla
+            step = 'BUY';
+            isGlobalWait = false;
+            actionCooldown = false;
+            hasChocoBonus = false;
+            appliedSauce = null;
+            
+            const btn = document.getElementById('action-btn');
+            btn.classList.remove('btn-locked');
+            btn.classList.remove('cooldown-active');
+            
+            document.getElementById('plate-slot').innerHTML = "";
+            document.getElementById('waffle-slot').innerHTML = "";
+            document.getElementById('waffle-slot').classList.remove('waffle-toast');
+            
+            document.getElementById('choco-btn').style.filter = "none";
+            document.getElementById('strawberry-btn').style.filter = "none";
+            document.getElementById('mixed-btn').style.filter = "none";
+            
+            document.getElementById('money-container').innerHTML = "";
+            
+            // Müşteriyi bekleme süresi varsa geri çekmiştik, yerine koy
+            const customer = document.getElementById('customer');
+            const bubble = document.getElementById('customer-bubble');
+            customer.style.transform = "translateX(0)";
+            bubble.style.transform = "translateX(0)";
+
+            updateUI();
+        }
+
+        function updateDayUI() {
+            document.getElementById('ui-day-count').innerText = `${trans[lang].day}: ${day}`;
+            document.getElementById('ui-day-timer').innerText = `${trans[lang].dayEnds}: ${daySeconds}${trans[lang].sec}`;
+        }
+
+        function showDayNotif() {
+            const notif = document.getElementById('day-notif');
+            notif.innerText = trans[lang].dayOver;
+            notif.classList.remove('fade-out');
+            void notif.offsetWidth; notif.classList.add('fade-out');
+            playSound('money');
+        }
+
+        function applySauce(type, e) {
+            if (money >= 20 && appliedSauce === null && !isGlobalWait) {
+                money -= 20; 
+                appliedSauce = type;
+                hasChocoBonus = true; 
+                playSound('sauce');
+                
+                let popColor = '#3e2723';
+                if(type === 'strawberry') popColor = '#e91e63';
+                if(type === 'mixed') popColor = '#9c27b0';
+                createPop(e, popColor);
+                
+                document.getElementById('choco-btn').style.filter = "none";
+                document.getElementById('strawberry-btn').style.filter = "none";
+                document.getElementById('mixed-btn').style.filter = "none";
+                document.getElementById(type + '-btn').style.filter = "drop-shadow(0 0 10px #ffeb3b)";
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('val-money').innerText = money;
+            document.getElementById('btn-play').innerText = trans[lang].play;
+            document.getElementById('btn-settings').innerText = trans[lang].settings;
+            document.getElementById('btn-back').innerText = trans[lang].back;
+            document.getElementById('txt-set-title').innerText = trans[lang].setTitle;
+            document.getElementById('txt-reset').innerText = trans[lang].reset;
+            
+            document.getElementById('txt-extra-title').innerText = trans[lang].extraTitle;
+            document.getElementById('txt-choco-label').innerText = trans[lang].chocoTitle;
+            document.getElementById('txt-strawberry-label').innerText = trans[lang].strawberryTitle;
+            document.getElementById('txt-mixed-label').innerText = trans[lang].mixedTitle;
+            document.getElementById('txt-reputation-label').innerText = trans[lang].reputationLabel;
+            
+            document.getElementById('btn-main-menu').innerText = trans[lang].mainMenu;
+            
+            document.getElementById('customer-bubble').innerText = trans[lang]['wants_' + customerWant];
+            
+            document.getElementById('reputation-bar-fill').style.width = reputation + '%';
+            
+            // Çevrilmeyen Saygınlık Bonusu Düzeltmesi Eklendi
+            const repBonusEl = document.getElementById('reputation-bonus-text');
+            repBonusEl.innerText = trans[lang].repBonus;
+            if (reputation >= 100) { repBonusEl.style.display = 'block'; } else { repBonusEl.style.display = 'none'; }
+            
+            const actionBtn = document.getElementById('action-btn');
+            if (!isGlobalWait) {
+                actionBtn.innerText = trans[lang][step.toLowerCase()] || step;
+                if (step === 'CHOPPING') { actionBtn.classList.add('btn-locked'); } else { actionBtn.classList.remove('btn-locked'); }
+            }
+            
+            updateDayUI();
+
+            const updateCard = (id) => {
+                const item = up[id];
+                const card = document.getElementById('card-' + id);
+                document.getElementById('up-t' + (id === 'wait' ? '1' : id === 'money' ? '2' : '3')).innerText = trans[lang]['t' + (id === 'wait' ? '1' : id === 'money' ? '2' : '3')];
+                document.getElementById('cost-' + id).innerText = item.lv >= item.max ? "MAX" : "💰 " + item.cost;
+                const descEl = document.getElementById('desc-' + id);
+                if (id === 'wait') descEl.innerText = `${trans[lang].time}: ${15 - item.lv}${trans[lang].sec}`;
+                if (id === 'money') descEl.innerText = `${trans[lang].tip}: +${item.lv}`;
+                if (id === 'bird') descEl.innerText = item.lv > 0 ? `${trans[lang].birdFreq}: ${40 - (item.lv-1)*2}${trans[lang].sec}` : trans[lang].locked;
+                if (item.lv >= item.max) card.classList.add('btn-locked');
+            };
+            updateCard('wait'); updateCard('money'); updateCard('bird');
+        }
+
+        function nextStep() {
+            if (step === 'CHOPPING') return; 
+            
+            const plate = document.getElementById('plate-slot');
+            const waffle = document.getElementById('waffle-slot');
+            
+            if (step === 'BUY') {
+                plate.innerHTML = `<div class="fruit-pile">${Array(12).fill(0).map(()=>fruits[Math.floor(Math.random()*fruits.length)]).join('')}</div>`;
+                step = 'CHOP';
+            } else if (step === 'CHOP') {
+                const currentFruits = plate.innerHTML;
+                plate.innerHTML = currentFruits + `<div class="knife">🔪</div>`;
+                step = 'CHOPPING';
+                updateUI(); 
+                
+                setTimeout(() => { 
+                    if(!isGameStarted) return; // Kullanıcı eğer o 1 saniye içinde ana menüye dönerse hatayı engeller
+                    let choppedHtml = Array(15).fill(0).map(() => {
+                        let f = fruits[Math.floor(Math.random()*fruits.length)];
+                        return `<span class="chopped-piece"><span class="half-l">${f}</span><span class="half-r">${f}</span></span>`;
+                    }).join('');
+                    plate.innerHTML = `<div class="fruit-pile" style="animation: none;">${choppedHtml}</div>`; 
+                    step = 'PLACE';
+                    updateUI(); 
+                }, 1000);
+                return; 
+            } else if (step === 'PLACE') {
+                waffle.innerHTML = plate.innerHTML; plate.innerHTML = ""; step = 'SERVE';
+            } else if (step === 'SERVE') {
+                waffle.classList.add('waffle-toast'); setTimeout(() => { handleServe(); }, 300);
+            }
+            updateUI();
+        }
+
+        function handleServe() {
+            if(!isGameStarted) return; // Müşteriye servis sırasında menüye dönülürse bug çıkmasını önler
+            
+            playSound('serve');
+            const customer = document.getElementById('customer');
+            const bubble = document.getElementById('customer-bubble');
+            
+            customer.style.transform = "translateX(1000px)";
+            bubble.style.transform = "translateX(1000px)";
+            
+            document.getElementById('waffle-slot').innerHTML = "";
+            document.getElementById('waffle-slot').classList.remove('waffle-toast');
+            
+            document.getElementById('choco-btn').style.filter = "none";
+            document.getElementById('strawberry-btn').style.filter = "none";
+            document.getElementById('mixed-btn').style.filter = "none";
+            
+            const container = document.getElementById('money-container');
+            container.innerHTML = "";
+            
+            if (appliedSauce === customerWant) {
+                reputation = Math.min(100, reputation + 10);
+            } else {
+                reputation = Math.max(0, reputation - 10);
+            }
+            updateUI(); 
+            
+            let billCount = 1 + up.money.lv;
+            let chocoBonus = hasChocoBonus ? Math.floor(Math.random() * 31) + 10 : 0;
+            
+            for(let i=0; i < billCount; i++) {
+                const m = document.createElement('div');
+                m.className = 'money-unit'; m.innerText = "💵";
+                if (i === 0 && hasChocoBonus) m.classList.add('sparkle-effect');
+                m.onclick = (e) => {
+                    playSound('money'); 
+                    let gain = 25;
+                    if(i === 0) gain += chocoBonus;
+                    money += gain; saveGame();
+                    document.getElementById('val-money').innerText = money;
+                    createPop(e, 'gold'); m.remove();
+                };
+                container.appendChild(m);
+            }
+            
+            hasChocoBonus = false; 
+            appliedSauce = null; 
+            isGlobalWait = true; 
+            step = 'BUY';
+            let timer = 15 - up.wait.lv;
+            const btn = document.getElementById('action-btn');
+            btn.classList.add('btn-locked');
+            
+            if(waitInterval) clearInterval(waitInterval);
+            waitInterval = setInterval(() => {
+                timer--; btn.innerText = trans[lang].wait + ` (${timer})`;
+                if (timer <= 0) {
+                    clearInterval(waitInterval); waitInterval = null; isGlobalWait = false; btn.classList.remove('btn-locked');
+                    customer.style.transform = "translateX(-1000px)";
+                    bubble.style.transform = "translateX(-1000px)";
+                    setTimeout(() => {
+                        customer.style.transform = "translateX(0)";
+                        bubble.style.transform = "translateX(0)";
+                        customer.innerText = ["👨‍💼", "👩‍🎨", "🕵️", "👸", "🤠", "😎"][Math.floor(Math.random()*6)];
+                        customerWant = sauceTypes[Math.floor(Math.random() * sauceTypes.length)];
+                        updateUI();
+                    }, 100);
+                }
+            }, 1000);
+        }
+
+        function buyUpgrade(id, e) {
+            let item = up[id];
+            if (money >= item.cost && item.lv < item.max) {
+                money -= item.cost; item.lv++;
+                if (id === 'wait') item.cost = 25 + (item.lv * 30);
+                else if (id === 'money') item.cost = 40 * Math.pow(2, item.lv);
+                else if (id === 'bird') { item.cost = 150 + (item.lv * 50); if (item.lv === 1) startBirdTimer(); }
+                saveGame(); playSound('click'); createPop(e, '#2e7d32'); updateUI();
+            }
+        }
+
+        function startBirdTimer() {
+            clearTimeout(birdTimer);
+            if (!isGameStarted) return;
+            let delay = (40 - (up.bird.lv - 1) * 2) * 1000;
+            birdTimer = setTimeout(() => {
+                const bird = document.getElementById('golden-bird');
+                bird.style.left = (Math.random() * 60 + 20) + "%"; bird.style.top = (Math.random() * 40 + 20) + "%";
+                bird.style.display = "block"; setTimeout(() => { bird.style.display = "none"; }, 5000);
+                startBirdTimer();
+            }, delay);
+        }
+
+        function collectBird(e) { playSound('bird'); money += 100; saveGame(); createPop(e, 'gold'); document.getElementById('golden-bird').style.display = "none"; document.getElementById('val-money').innerText = money; }
+        
+        // DİL DEĞİŞİMİNDE CSS İÇİN DOM DİLİNİ GÜNCELLEYEN (İ/I Sorununu Çözen) KOD:
+        function setLang(l) { 
+            lang = l; 
+            document.documentElement.lang = l; // <-- İngilizce gibi dillerde İ yerine I yazılmasını garantileyen standart çözüm
+            updateUI(); 
+            saveGame(); 
+        }
+        
+        function toggleSettings() { document.getElementById('menu').classList.toggle('hidden'); document.getElementById('settings').classList.toggle('hidden'); }
+        window.onload = loadGame;
+    </script>
+</body>
+</html>
